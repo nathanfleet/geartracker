@@ -72,8 +72,8 @@ Cloudflare's free plans (Workers, D1, Zero Trust up to 50 users), so no payment 
 
 ### One-time production setup
 
-1. **Cloudflare login:** `npx cf login`.
-2. **Production database:** `npx cf d1 create gear-tracker`, then put the returned id in `D1_DATABASE_ID` in
+1. **Cloudflare login:** `npx cf auth login`.
+2. **Production database:** `npx cf d1 create --name gear-tracker`, then put the returned id in `D1_DATABASE_ID` in
    [`cloudflare.config.ts`](cloudflare.config.ts) and run `npm run db:migrate:remote`.
 3. **Worker:** in the Cloudflare dashboard, _Workers & Pages → Create → Import a repository_, pick this repo.
    Build command `npm run build`, deploy command `npx cf deploy`, production branch `main`.

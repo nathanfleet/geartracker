@@ -1,7 +1,7 @@
 /**
  * Applies D1 migrations from `migrations/` with the Cloudflare CLI (spec §7: schema changes only via migrations).
  *   node scripts/migrate.ts --local    local D1 used by `npm run dev` and the e2e tests
- *   node scripts/migrate.ts --remote   production D1 (needs `npx cf login` and the real id in cloudflare.config.ts)
+ *   node scripts/migrate.ts --remote   production D1 (needs `npx cf auth login` and the real id in cloudflare.config.ts)
  */
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
