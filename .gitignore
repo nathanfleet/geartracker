@@ -26,3 +26,8 @@ coverage/
 Thumbs.db
 .vscode/
 .idea/
+
+# SvelteKit / Cloudflare build output
+.output
+.cloudflare
+vite.config.ts.timestamp-*
