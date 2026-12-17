@@ -2,7 +2,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Status** | Todo |
+| **Status** | In progress |
 | **Type** | Story |
 | **Priority** | Must |
 | **Size** | L |
@@ -52,26 +52,26 @@ This is the thinnest end-to-end path through the real architecture (spec §6): C
 
 ## Acceptance criteria
 
-- [ ] **AC-1:** Given a request carrying a valid Access JWT for `owner@gmail.com` and no `users` row yet, when it loads `/`, then a `users` row with that email is created and the page shows the empty state "Create your first category".
-- [ ] **AC-2:** Given the signed-in user types "  Rain shell " and submits, then a category named "Rain shell" (trimmed) appears on `/` and is still listed after a reload and on another device signed in as the same user.
-- [ ] **AC-3:** Given the user clicks "Rain shell", then `/c/[categoryId]` shows the heading "Rain shell" and "No products yet".
-- [ ] **AC-4 (error):** Given the user submits an empty name or a 61-character name, then the form shows an inline error "Name must be 1–60 characters", nothing is saved, and the response status is `422`.
-- [ ] **AC-5 (error):** Given a request with no `Cf-Access-Jwt-Assertion` header (and no dev header in a dev build), when it calls `/` or the create action, then the response is `401` and no row is read or written.
-- [ ] **AC-6 (error):** Given user B's category id, when user A opens `/c/[thatId]`, then A sees the `404` page with a link home, identical to an id that does not exist.
-- [ ] **AC-7:** Given a 375 px-wide viewport, then creating and opening a category works with no horizontal scrolling.
+- [x] **AC-1:** Given a request carrying a valid Access JWT for `owner@gmail.com` and no `users` row yet, when it loads `/`, then a `users` row with that email is created and the page shows the empty state "Create your first category".
+- [x] **AC-2:** Given the signed-in user types "  Rain shell " and submits, then a category named "Rain shell" (trimmed) appears on `/` and is still listed after a reload and on another device signed in as the same user.
+- [x] **AC-3:** Given the user clicks "Rain shell", then `/c/[categoryId]` shows the heading "Rain shell" and "No products yet".
+- [x] **AC-4 (error):** Given the user submits an empty name or a 61-character name, then the form shows an inline error "Name must be 1–60 characters", nothing is saved, and the response status is `422`.
+- [x] **AC-5 (error):** Given a request with no `Cf-Access-Jwt-Assertion` header (and no dev header in a dev build), when it calls `/` or the create action, then the response is `401` and no row is read or written.
+- [x] **AC-6 (error):** Given user B's category id, when user A opens `/c/[thatId]`, then A sees the `404` page with a link home, identical to an id that does not exist.
+- [x] **AC-7:** Given a 375 px-wide viewport, then creating and opening a category works with no horizontal scrolling.
 
 ## Production readiness owned by this story
 
 - [ ] Access application covers the whole production hostname with Google IdP and a two-email allowlist (PRD §8.2)
-- [ ] No secrets in the repo; only the user's email is stored (PRD §8.2)
+- [x] No secrets in the repo; only the user's email is stored (PRD §8.2)
 - [ ] Dependabot alerts enabled (PRD §8.2)
-- [ ] SQL-parameterisation check in the test run (PRD §8.2)
+- [x] SQL-parameterisation check in the test run (PRD §8.2)
 - [ ] Workers logs/analytics on; errors logged with route + status, no bodies (PRD §8.3)
 - [ ] Environments: local (`wrangler dev`, local D1, dev header) and one production project (PRD §8.5)
 - [ ] Push to `main` deploys; tests run before merge (PRD §8.5)
-- [ ] Schema only via `migrations/`, applied with `wrangler d1 migrations apply` (PRD §8.5)
+- [x] Schema only via `migrations/`, applied with `wrangler d1 migrations apply` (PRD §8.5)
 - [ ] Only free Workers/Pages, D1 and Zero Trust used; no payment method required (PRD §8.5)
-- [ ] `README.md` covers local setup, dev header, tests, deploy (PRD §8.6)
+- [x] `README.md` covers local setup, dev header, tests, deploy (PRD §8.6)
 
 ## Test plan
 
@@ -112,9 +112,63 @@ This is the thinnest end-to-end path through the real architecture (spec §6): C
 
 ## Definition of done
 
-- [ ] All acceptance criteria pass in automated tests
+- [x] All acceptance criteria pass in automated tests
 - [ ] Code reviewed and merged to the main branch
 - [ ] Deployed to production and the demo above works there
 - [ ] Production-readiness items above are checked off
-- [ ] Docs updated where behaviour changed
+- [x] Docs updated where behaviour changed
 - [ ] Status set to `Done` here and in `docs/backlog.md`
+
+## Implementation (TDD)
+
+**Implemented:** 2026-12-17 · **Test command:** `npm run test:ci` (SQL check + `vitest run` + `playwright test`); type check `npm run check`, lint `npm run lint`
+
+| Criterion | Test(s) | File | Result |
+|-----------|---------|------|--------|
+| AC-1 | `returns the email of a valid Access JWT for this team and audience` | `src/lib/server/access-jwt.spec.ts` | ✅ pass |
+| AC-1 | `creates a users row for a first-time email and puts the user on locals`; `reuses the existing users row on later requests` | `tests/integration/sign-in.test.ts` | ✅ pass |
+| AC-1 | `lists no categories for a new user, so / shows the empty state` | `tests/integration/categories.test.ts` | ✅ pass |
+| AC-1 | `a first-time user sees the empty state` (desktop, 375 px) | `tests/e2e/categories.e2e.ts` | ✅ pass |
+| AC-2 | `trims surrounding whitespace and derives a lower-case name_key` | `src/lib/server/category-name.spec.ts` | ✅ pass |
+| AC-2 | `creates "  Rain shell " as "Rain shell" and lists it on later loads`; `shows the category to the same user signing in again from another device`; `reuses the existing category when "rain shell " differs only in case and whitespace` | `tests/integration/categories.test.ts` | ✅ pass |
+| AC-2, AC-3, AC-7 | `creates "Rain shell", keeps it after reload and opens it`; `shows the category on another device signed in as the same user` (desktop, 375 px) | `tests/e2e/categories.e2e.ts` | ✅ pass |
+| AC-3 | `opens a category by id with its name` | `tests/integration/categories.test.ts` | ✅ pass |
+| AC-4 (error) | `accepts a name of 1 / 60 characters`; `rejects an empty name / a whitespace-only name / a 61-character name with "Name must be 1–60 characters"` | `src/lib/server/category-name.spec.ts` | ✅ pass |
+| AC-4 (error) | `rejects an empty name / a 61-character name with 422 …, saving nothing` | `tests/integration/categories.test.ts` | ✅ pass |
+| AC-4 (error) | `rejects an empty name / a 61-character name inline with 422 and saves nothing`; `answers 422 to a plain form post with an empty name` | `tests/e2e/categories.e2e.ts` | ✅ pass |
+| AC-5 (error) | `answers 401 without touching the database when a request with no JWT loads / / calls the create action`; `ignores the dev identity header outside a dev build`; `accepts the dev identity header in a dev build` | `tests/integration/sign-in.test.ts` | ✅ pass |
+| AC-5 (error) | `rejects every token while the team domain or audience is not configured` | `src/lib/server/access-jwt.spec.ts` | ✅ pass |
+| AC-5 (error) | `answers 401 to a request with no identity` | `tests/e2e/categories.e2e.ts` | ✅ pass |
+| AC-6 (error) | `answers 404 for another user's category id, exactly as for an unknown id` | `tests/integration/categories.test.ts` | ✅ pass |
+| AC-6 (error) | `shows the 404 page for another user's category, as for an unknown id` (incl. link home) | `tests/e2e/categories.e2e.ts` | ✅ pass |
+| AC-7 | no-horizontal-scroll assertions in the create/open test, `phone-375` project (mutation-checked: a 500 px element makes it fail) | `tests/e2e/categories.e2e.ts` | ✅ pass |
+| PRD §8.2 SQL check | `flags template interpolation / string concatenation / a variable holding built SQL / exec with interpolation`; `allows …`; `finds no unsafe SQL in src/` + `npm run test:sql` in CI | `scripts/check-sql.spec.ts` | ✅ pass |
+| PRD §8.2 only email stored, no secrets | `users` holds only `id`, `email`, timestamps (`migrations/0001_init.sql`, asserted in `creates a users row …`); Access team domain / AUD are public config | `tests/integration/sign-in.test.ts` | ✅ pass |
+| PRD §8.3 error logging | `logs a 5xx response with its route and status, without the body`; `does not log successful or client-error responses`; `logs an unexpected error with its route and status, without the request body`; `does not log app or framework errors below 500` | `src/lib/server/logging.spec.ts` | ✅ pass |
+| PRD §8.3 Workers logs on | `observability: { enabled: true }` in `cloudflare.config.ts` | — | manual: confirm logs appear in the dashboard after the first deploy |
+| PRD §8.2 Access app (Google IdP, 2-email allowlist, whole hostname) | — | — | manual: owner configures in Zero Trust (README → Deploy, steps 4–5), then demo step 1 and 4 |
+| PRD §8.2 Dependabot alerts | — | — | manual: enable in GitHub settings once the repo is on GitHub (README step 7) |
+| PRD §8.5 push to `main` deploys; tests before merge | CI workflow `.github/workflows/test.yml` | — | manual: connect Workers Builds (README step 3) and require the **Test** check on `main` |
+| PRD §8.5 environments | local: `npm run dev` (workerd, local D1, dev header) ✅ | — | manual: production project created in step 2–3 |
+| PRD §8.5 migrations only | `migrations/0001_init.sql`, `npm run db:migrate:local` / `db:migrate:remote` | — | ✅ (local applied; remote waits for the production D1) |
+| PRD §8.5 free tier only | Workers, D1, Zero Trust free; no paid service or key added | — | manual: confirm no payment method is requested during setup |
+
+**Code changed:** `cloudflare.config.ts`, `migrations/0001_init.sql`, `src/app.d.ts`, `src/hooks.server.ts`, `src/lib/server/{access-jwt,auth-handle,users,categories,category-name,logging}.ts`, `src/routes/{+layout.svelte,+page.svelte,+page.server.ts,+error.svelte}`, `src/routes/c/[categoryId]/{+page.svelte,+page.server.ts}`, `scripts/{check-sql,migrate}.ts`, `tests/{helpers,integration,e2e}/`, `vite.config.ts`, `playwright.config.ts`, `eslint.config.js`, `tsconfig.json`, `package.json`, `.github/workflows/test.yml`, `README.md`, `.gitignore`, `.prettierignore`.
+
+**Decisions made while implementing:**
+- **Toolchain is newer than the spec assumed.** Current SvelteKit 3 / adapter-cloudflare 10 / Vite 8 / Vitest 5 / Wrangler 4 need Node ≥ 22; the machine moved from Node 20 to Node 26 LTS (owner's choice). CI uses Node 26.
+- **`cloudflare.config.ts` and the `cf` CLI instead of `wrangler.jsonc`.** Adapter 10 reads only `cloudflare.config.ts`. Migrations are applied with `cf d1 migrations apply` (wrapped in `npm run db:migrate:*`), which Cloudflare documents as wire-compatible with `wrangler d1 migrations apply` (same `d1_migrations` table). This is how the PRD §8.5 "applied with `wrangler d1 migrations apply`" item is met in practice.
+- **Bindings come from `cloudflare:workers`, not `event.platform`.** Kit 3 + adapter 10 no longer pass `platform`. `hooks.server.ts` injects `env` into the auth handle, which puts `DB` on `locals.db` for routes; tests inject a Miniflare D1 the same way.
+- **JWT verification:** `jose` *(assumed in the SPEC)*, RS256, issuer `https://<team domain>`, audience = AUD tag, keys from `/cdn-cgi/access/certs`. While `ACCESS_TEAM_DOMAIN` / `ACCESS_AUD` are empty, every token is rejected (fail safe).
+- **Dev header name `X-Dev-User-Email`** *(assumed in the SPEC)*, honoured only when `$app/env` `dev` is true. A manual check with `vite preview` of the production build returned 401 with the header; CQ-02 owns the automated test.
+- **Emails are lower-cased** before the `users` lookup so the same Gmail address always maps to one user.
+- **SQL check** *(assumed grep-based in the SPEC)*: a small parser that requires every `.prepare()` / `.exec()` argument to be a single string literal without `${}`; it runs in `npm run lint`, `npm run test:ci` and as a Vitest test.
+- **D1 id placeholder:** `D1_DATABASE_ID` in `cloudflare.config.ts` is a placeholder UUID used for the local database until the production D1 is created; `db:migrate:remote` refuses to run against it.
+- **No HTML `required`/`maxlength` on the name input**, so the server rule (and its 422) is what users hit, as AC-4 specifies.
+
+**Follow-ups:**
+- Owner: production setup in README → Deploy (create D1 and set its id, Workers Builds, Access app + Google + allowlist, team domain/AUD, Dependabot, branch protection), then run the Demo on production. The deploy command `npx cf deploy` comes from the adapter's scaffold output and is not yet verified against Workers Builds.
+- The repo has no GitHub remote yet; CI and Dependabot start once it is pushed.
+- A thrown server error is logged twice (once by `handleError` with the message, once by the 5xx response logger). Harmless; can be de-duplicated later.
+- CQ-02 owns forged/expired/wrong-audience JWT tests and the automated dev-header-in-production test.
+

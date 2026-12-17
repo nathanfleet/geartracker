@@ -11,7 +11,7 @@
 
 | ID | Title | Type | Feature | Priority | Size | Status | Depends on | Blocks | Spec |
 |----|-------|------|---------|----------|------|--------|------------|--------|------|
-| CQ-01 | Sign in and create my first category (walking skeleton) | Story | F-1, F-2, F-8 | Must | L | Todo | none | CQ-02, CQ-03, CQ-08 | [CQ-01](specs/CQ-01-walking-skeleton-sign-in-and-create-a-category.md) |
+| CQ-01 | Sign in and create my first category (walking skeleton) | Story | F-1, F-2, F-8 | Must | L | In progress | none | CQ-02, CQ-03, CQ-08 | [CQ-01](specs/CQ-01-walking-skeleton-sign-in-and-create-a-category.md) |
 | CQ-02 | Reject forged, expired and dev-header sign-ins | Story | F-1 | Must | S | Todo | CQ-01 | CQ-14 | [CQ-02](specs/CQ-02-reject-forged-expired-and-dev-header-sign-ins.md) |
 | CQ-03 | Add a product row to a category | Story | F-3, F-8 | Must | M | Todo | CQ-01 | CQ-04, CQ-05, CQ-06 | [CQ-03](specs/CQ-03-add-a-product-row-to-a-category.md) |
 | CQ-04 | Rename, de-duplicate and delete categories | Story | F-2 | Must | M | Todo | CQ-03 | CQ-14 | [CQ-04](specs/CQ-04-rename-deduplicate-and-delete-categories.md) |
