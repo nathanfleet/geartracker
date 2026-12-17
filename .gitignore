@@ -1,0 +1,28 @@
+# Dependencies and build output
+node_modules/
+.svelte-kit/
+build/
+dist/
+
+# Cloudflare / Wrangler local state (local D1, caches)
+.wrangler/
+.dev.vars
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Test output
+test-results/
+playwright-report/
+coverage/
+
+# Claude Code local settings
+.claude/settings.local.json
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
